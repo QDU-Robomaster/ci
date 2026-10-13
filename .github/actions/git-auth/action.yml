@@ -1,0 +1,29 @@
+name: QDU git auth
+description: >
+  Let git read the private QDU-Robomaster repositories in this job. Mints a short-lived,
+  read-only installation token of the QDU CI GitHub App and rewrites https://github.com/
+  to carry it. Call it before any step that clones a QDU module (xrobot setup, check-module).
+inputs:
+  app-id:
+    description: GitHub App ID
+    required: true
+  private-key:
+    description: GitHub App private key (PEM)
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Mint the installation token
+      id: app-token
+      uses: actions/create-github-app-token@v2
+      with:
+        app-id: ${{ inputs.app-id }}
+        private-key: ${{ inputs.private-key }}
+        owner: QDU-Robomaster
+        permission-contents: read
+    - name: Point git at the token
+      shell: bash
+      env:
+        QDU_GIT_TOKEN: ${{ steps.app-token.outputs.token }}
+      run: |
+        git config --global url."https://x-access-token:${QDU_GIT_TOKEN}@github.com/".insteadOf "https://github.com/"
