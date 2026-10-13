@@ -60,6 +60,13 @@ on:
         description: Per-test CTest timeout in seconds
         type: number
         default: 15
+    secrets:
+      QDU_CI_APP_ID:
+        description: App ID of the QDU CI GitHub App
+        required: false
+      QDU_CI_APP_PRIVATE_KEY:
+        description: Private key of the QDU CI GitHub App
+        required: false
 
 permissions:
   contents: read
