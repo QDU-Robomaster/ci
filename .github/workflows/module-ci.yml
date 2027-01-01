@@ -1,5 +1,5 @@
-# QDU-Robomaster module CI. A copy of xrobot-org/XRobot .github/workflows/module-ci.yml@v1
-# (commit b15af54cfc8b23b6e9bcd91f1a8a7d764c2255e5) with one added step: git-auth, so the
+# QDU-Robomaster module CI. A copy of xrobot-org/XRobot .github/workflows/module-ci.yml
+# (commit 613211fcdf836734859b72ff4f61a81f1ac624e0) with one added step: git-auth, so the
 # dependency clone can read private QDU repositories. Callers pass `secrets: inherit`
 # (org secrets QDU_CI_APP_ID and QDU_CI_APP_PRIVATE_KEY). Re-sync with upstream by diffing
 # against that commit; keep the inputs identical.
@@ -164,10 +164,16 @@ jobs:
           submodules: recursive
 
       - name: Install build dependencies
+        env:
+          XR_APT_PACKAGES: ${{ inputs.apt-packages }}
         shell: bash
         run: |
-          apt-get update
-          apt-get install -y --no-install-recommends libgpiod-dev ${{ inputs.apt-packages }}
+          set -euo pipefail
+          IFS=$' \t\n\r' read -r -d '' -a pkgs < <(printf '%s\0' "$XR_APT_PACKAGES")
+          if (( ${#pkgs[@]} > 0 )); then
+            apt-get update
+            apt-get install -y --no-install-recommends "${pkgs[@]}"
+          fi
           python3 -m pip install ./.tools/XRobot
 
       - name: Let git read the private QDU modules
